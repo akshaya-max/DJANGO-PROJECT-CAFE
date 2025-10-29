@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Orders Dashboard | Dreamy Delights</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            background: #e8e0da;
+            color: #3a2a25;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Header */
+        .site-header {
+            background-color: #d7a8a0;
+            text-align: center;
+            padding: 30px 0 20px;
+            border-bottom: 2px solid #c6978c;
+        }
+
+        .site-header h1 {
+            color: white;
+            letter-spacing: 1px;
+            font-size: 2.4rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .site-header p {
+            color: #fefaf8;
+            margin: 5px 0 0;
+            font-size: 1.1rem;
+        }
+
+        h2 {
+            text-align: center;
+            color: #4a2e25;
+            margin-top: 25px;
+            font-size: 1.9rem;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        /* Stats cards */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 40px auto;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: #f9f5f3;
+            border: 1px solid #d8cbc4;
+            border-radius: 12px;
+            padding: 20px 35px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.07);
+            min-width: 200px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+
+        .stat-card h3 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: #5a3c33;
+            font-weight: 600;
+        }
+
+        .stat-card p {
+            font-size: 1.5rem;
+            margin: 0;
+            color: #3a2a25;
+        }
+
+        /* Filters */
+        .filter-form {
+            text-align: center;
+            margin: 20px;
+        }
+
+        input, select {
+            padding: 10px 14px;
+            margin: 6px;
+            border-radius: 6px;
+            border: 1px solid #c8b9b2;
+            background-color: #f9f5f3;
+            color: #3a2a25;
+            font-size: 0.95rem;
+            font-family: 'Times New Roman', serif;
+        }
+
+        button, .reset-btn {
+            padding: 10px 14px;
+            background-color: #4a2e25;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            font-family: 'Times New Roman', serif;
+        }
+
+        button:hover, .reset-btn:hover {
+            background-color: #7c5146;
+            box-shadow: 0 0 6px rgba(0,0,0,0.2);
+        }
+
+        .reset-btn {
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        /* Table */
+        table {
+            border-collapse: collapse;
+            width: 85%;
+            margin: 40px auto;
+            background-color: #fffdfb;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+
+        th {
+            background-color: #d7a8a0;
+            color: #4a2e25;
+            padding: 14px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            border-bottom: 1px solid #e1d4cd;
+            padding: 12px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f5f3;
+        }
+
+        tr:hover {
+            background-color: #f0e3de;
+        }
+
+        /* Charts */
+        .charts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin: 50px 0;
+        }
+
+        .chart-box {
+            background-color: #fffdfb;
+            border: 1px solid #d8cbc4;
+            border-radius: 15px;
+            padding: 25px;
+            width: 600px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .chart-box h3 {
+            text-align: center;
+            color: #4a2e25;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 700px) {
+            table, .chart-box {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <div class="site-header">
+        <h1>DREAMY DELIGHTS</h1>
+        <p>Your daily dose of delight.</p>
+    </div>
+
+    <h2>Orders Dashboard</h2>
+
+    <!-- Stats Section -->
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Total Revenue</h3>
+            <p>₹{{ total_revenue|floatformat:2 }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <p>{{ total_orders }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Average Order Value</h3>
+            <p>₹{{ avg_order_value|floatformat:2 }}</p>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="filter-form">
+        <form method="GET">
+            <input type="text" name="item" placeholder="Search item..." value="{{ request.GET.item }}">
+            <input type="date" name="date" value="{{ request.GET.date }}">
+            <button type="submit">Filter</button>
+            <a href="{% url 'order_list' %}" class="reset-btn">Reset</a>
+        </form>
+    </div>
+
+    <!-- Orders Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Ordered At</th>
+                <th>Total Price (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>{{ order.item.name }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>{{ order.ordered_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ order.total_price|floatformat:2 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">No orders found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Charts -->
+    <div class="charts">
+        <div class="chart-box">
+            <h3>Revenue Over Time</h3>
+            <canvas id="revenueChart"></canvas>
+        </div>
+
+        <div class="chart-box">
+            <h3>Top Selling Items</h3>
+            <canvas id="topItemsChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Revenue Over Time Chart
+        const ctx1 = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: JSON.parse('{{ dates|escapejs }}'),
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: JSON.parse('{{ totals|escapejs }}'),
+                    borderColor: '#4a2e25',
+                    backgroundColor: 'rgba(215,168,160,0.3)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#4a2e25'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: 'Date', color: '#3a2a25' } },
+                    y: { title: { display: true, text: 'Revenue (₹)', color: '#3a2a25' }, beginAtZero: true }
+                }
+            }
+        });
+
+        // Top Selling Items Chart
+        const ctx2 = document.getElementById('topItemsChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: JSON.parse('{{ top_item_names|escapejs }}'),
+                datasets: [{
+                    label: 'Quantity Sold',
+                    data: JSON.parse('{{ top_item_quantities|escapejs }}'),
+                    backgroundColor: [
+                        '#d7a8a0',
+                        '#e0b5ab',
+                        '#f0d1c8',
+                        '#f9f5f3',
+                        '#c6978c'
+                    ],
+                    borderColor: '#4a2e25',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: 'Item', color: '#3a2a25' } },
+                    y: { title: { display: true, text: 'Quantity Sold', color: '#3a2a25' }, beginAtZero: true }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

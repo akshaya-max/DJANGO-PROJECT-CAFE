@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create New Order</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #ffe6f0, #e6f7ff);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 25px;
+            padding: 40px 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #ff4081;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px #aaa;
+        }
+        form { display: flex; flex-direction: column; text-align: left; }
+        label {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+        select, input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border-radius: 12px;
+            border: 1px solid #ccc;
+            outline: none;
+            font-size: 1em;
+            transition: 0.3s;
+        }
+        select:focus, input:focus { border-color: #ff4081; }
+        .total-price {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ff4081;
+            text-align: center;
+        }
+        button {
+            margin-top: 25px;
+            padding: 15px;
+            background: linear-gradient(to right, #ff4081, #ff80ab);
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        button:hover {
+            background: linear-gradient(to right, #ff80ab, #ff4081);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #ff4081;
+            text-decoration: none;
+            font-weight: bold;
+            text-align: center;
+            width: 100%;
+        }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Create New Order</h1>
+        <form method="POST">
+            {% csrf_token %}
+            <label for="id_item">Select Item:</label>
+            {{ form.item }}
+            <label for="id_quantity">Quantity:</label>
+            {{ form.quantity }}
+            <div class="total-price">Total Price: $<span id="totalPrice">0.00</span></div>
+            <button type="submit">Add Order</button>
+        </form>
+        <a href="{% url 'order_list' %}">← Back to Orders</a>
+    </div>
+
+    <script>
+        const itemSelect = document.getElementById('id_item');
+        const quantityInput = document.getElementById('id_quantity');
+        const totalPriceSpan = document.getElementById('totalPrice');
+
+        // Prices dictionary generated from Django queryset
+        const itemPrices = {
+            {% for item in form.fields.item.queryset %}
+                "{{ item.id }}": {{ item.price }},
+            {% endfor %}
+        };
+
+        function updateTotal() {
+            const itemId = itemSelect.value;
+            const quantity = parseInt(quantityInput.value) || 0;
+            const price = itemPrices[itemId] || 0;
+            totalPriceSpan.textContent = (price * quantity).toFixed(2);
+        }
+
+        itemSelect.addEventListener('change', updateTotal);
+        quantityInput.addEventListener('input', updateTotal);
+        updateTotal();
+    </script>
+</body>
+</html>
+

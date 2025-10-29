@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scan Our Menu</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #ffe6f0, #e6f7ff);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .qr-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .qr-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #ff4081;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 2px #aaa;
+        }
+        img.qr-code {
+            width: 250px;
+            height: 250px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(to right, #ff4081, #ff80ab);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        .btn:hover {
+            background: linear-gradient(to right, #ff80ab, #ff4081);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        p {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="qr-container">
+        <h1>Scan to View Our Menu</h1>
+        <img src="{% url 'menu_qr' %}" alt="Menu QR Code" class="qr-code">
+        <div>
+            <a href="{% url 'menu_qr' %}" download="menu_qr.png" class="btn">Download QR Code</a>
+        </div>
+        <p>Open your camera or QR scanner to view our menu instantly!</p>
+    </div>
+</body>
+</html>
+

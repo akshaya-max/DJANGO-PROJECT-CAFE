@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DREAMY DELIGHTS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Times New Roman', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #0d0d0d;
+            color: #333;
+        }
+
+        header {
+            text-align: center;
+            padding: 50px 20px 30px 20px;
+            background-color: #c68c8c;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        header h1 { margin: 0; font-size: 4em; letter-spacing: 2px; }
+        header h2 { margin: 10px 0 0 0; font-size: 2em; font-weight: 400; }
+
+        main { padding: 20px; }
+
+        .category { margin-bottom: 60px; border-radius: 15px; padding: 30px 20px; color: white; position: relative; }
+        .Drinks { background: linear-gradient(135deg, #828283, #5e666a); }
+        .Snacks { background: linear-gradient(135deg, #796666, #8d5151); }
+        .Desserts { background: linear-gradient(135deg, #a08aa9, #8a5d9d); }
+
+        .category h2 {
+            text-align: center; font-size: 2.5em; margin-bottom: 30px;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+        }
+
+        .menu-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; }
+        .menu-card {
+            background: white; border-radius: 15px; box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            width: 230px; overflow: hidden; transition: transform 0.4s, box-shadow 0.4s;
+            cursor: pointer; position: relative;
+        }
+
+        .menu-card:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 15px 25px rgba(0,0,0,0.25); }
+        .menu-card img { width: 100%; height: 140px; object-fit: cover; transition: transform 0.4s; }
+        .menu-card:hover img { transform: scale(1.05); }
+
+        .menu-card-content { padding: 15px; text-align: center; }
+        .menu-card-content h3 { margin: 10px 0 5px 0; font-size: 1.4em; color: #111010; }
+        .menu-card-content p { font-family: sans-serif; font-size: 0.9em; color: #050404; min-height: 40px; }
+        .menu-card-content span { display: block; margin-top: 10px; font-weight: bold; color: #0e0d0d; }
+
+        /* ---------- Bestseller Ribbon ---------- */
+        .bestseller-badge {
+            position: absolute; top: 15px; right: -40px;
+            background: linear-gradient(135deg, #c78f74, #e0b08c, #f5d6c0, #e0b08c, #c78f74);
+            background-size: 200% 200%; color: #fff; padding: 6px 60px;
+            text-align: center; font-family: 'Times New Roman', serif; font-weight: bold;
+            font-size: 0.85em; letter-spacing: 0.5px; transform: rotate(45deg);
+            box-shadow: 0 3px 10px rgba(224, 176, 140, 0.5); text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+            z-index: 10; animation: shimmer 4s infinite linear;
+        }
+
+        @keyframes shimmer { 0% { background-position: 200% 0; } 50% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        .menu-card:hover .bestseller-badge {
+            transform: rotate(45deg) scale(1.05);
+            box-shadow: 0 5px 15px rgba(224, 176, 140, 0.7);
+        }
+
+        .qr-section { text-align: center; margin: 50px 0; }
+        .qr-section h2 { font-size: 1.8em; color: #955b4e; margin-bottom: 20px; }
+        .qr-section img { width: 200px; height: 200px; border: 5px solid #94423b; border-radius: 15px; }
+
+        @media (max-width: 700px) { .menu-items { flex-direction: column; align-items: center; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>DREAMY DELIGHTS</h1>
+    <h2>Your daily dose of delight.</h2>
+</header>
+
+<main>
+    <!-- Top 3 Bestsellers -->
+    <div class="category" style="background: #8c5e58; margin-bottom: 60px;">
+        <h2>Bestsellers 🍰</h2>
+        <div class="menu-items">
+            {% for item in menu_items %}
+                {% if item.is_bestseller %}
+                    <div class="menu-card">
+                        <div class="bestseller-badge">Bestseller</div>
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                        {% endif %}
+                        <div class="menu-card-content">
+                            <h3>{{ item.name }}</h3>
+                            {% if item.description %}
+                                <p>{{ item.description }}</p>
+                            {% endif %}
+                            <span>₹{{ item.price }}</span>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Categories -->
+    {% for category, items in categories.items %}
+        {% if items %}
+            <div class="category {{ category }}">
+                <h2>{{ category }}</h2>
+                <div class="menu-items">
+                    {% for item in items %}
+                        <div class="menu-card">
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                            {% endif %}
+                            <div class="menu-card-content">
+                                <h3>{{ item.name }}</h3>
+                                {% if item.description %}
+                                    <p>{{ item.description }}</p>
+                                {% endif %}
+                                <span>₹{{ item.price }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+</main>
+
+<div class="qr-section">
+    <h2>Scan to view this menu on your device!</h2>
+    <img src="data:image/png;base64,{{ qr_image_base64 }}" alt="Menu QR Code">
+</div>
+
+</body>
+</html>
+
